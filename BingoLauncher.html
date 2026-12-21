@@ -2,16 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Scroll lock while the hero intro plays. Skipped for deep links (#faq) and reduced motion.
+    (function () {
+      var root = document.documentElement;
+      window.bingoIntroUnlock = function () {
+        root.classList.remove('intro-lock');
+        try { history.scrollRestoration = 'auto'; } catch (e) {}
+      };
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (location.hash || calm) return;
+      root.classList.add('intro-lock');
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      window.scrollTo(0, 0);
+      setTimeout(function () { window.bingoIntroUnlock(); }, 10000); // failsafe: never leave the page locked
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BingoLauncher</title>
   <meta name="description" content="BingoLauncher is a Minecraft launcher for Windows. Instances, modpacks, mods, shaders and friends in one place.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display&family=Work+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+  <link rel="icon" href="./icon.png">
+  <meta name="theme-color" content="#151311">
+  <meta property="og:title" content="BingoLauncher">
+  <meta property="og:description" content="A simple Minecraft launcher for Windows. Instances, modpacks, mods and friends in one place.">
+  <noscript><style>.skel-overlay{display:none}.live-shell,[data-reveal],.hero-in{opacity:1!important;filter:none!important;transform:none!important}.pen path{stroke-dashoffset:0!important}html.intro-lock,html.intro-lock body{overflow:auto!important}.hero-veil-bleed{opacity:1!important}</style></noscript>
   <style>
     :root {
       --bg-app: #151311;
@@ -231,6 +248,7 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
+      isolation: isolate;
       transition: filter 0.25s var(--ease-premium),
                   background 0.25s var(--ease-premium),
                   border-color 0.25s var(--ease-premium),
@@ -257,10 +275,6 @@
     .btn-primary:hover {
       filter: brightness(1.08);
       transform: translateY(-1px);
-    }
-
-    .btn-primary:hover svg {
-      transform: translateY(2px);
     }
 
     .btn-ghost {
@@ -909,7 +923,7 @@
       border-color: var(--border-light);
     }
 
-    .thumb-btn[aria-selected="true"] {
+    .thumb-btn[aria-pressed="true"] {
       opacity: 1;
       border-color: var(--accent-text);
       box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25);
@@ -1227,16 +1241,8 @@
         font-size: 13px;
       }
 
-      .src-list {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
       section.block {
         padding-block: 56px 8px;
-      }
-
-      .sources {
-        padding: 24px;
       }
 
       .f-trigger {
@@ -1260,10 +1266,6 @@
       .faq-ans {
         padding: 0 18px 18px;
       }
-
-      .src {
-        font-size: 17px;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1284,6 +1286,254 @@
         filter: none !important;
         transform: none !important;
       }
+    }
+
+    /* ===== Fixes ===== */
+    html { scrollbar-gutter: stable; }
+    body:has(dialog[open]) { overflow: hidden; }
+    section.block, .final { scroll-margin-top: 96px; }
+    .feature-stage-wrap { top: 96px; }
+    .f-panel-inner, .faq-panel-inner { visibility: hidden; transition: visibility 0s linear 0.34s; }
+    .f-item.is-open .f-panel-inner, .faq-item.is-open .faq-panel-inner { visibility: visible; transition-delay: 0s; }
+    .f-mobile-thumbs .thumb-btn { flex: 0 0 88px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .faq-item {
+      position: relative;
+      transition: border-color 0.25s var(--ease-premium), background 0.25s var(--ease-premium),
+                  opacity 0.55s var(--ease-premium) var(--reveal-delay, 0ms),
+                  filter 0.55s var(--ease-premium) var(--reveal-delay, 0ms),
+                  transform 0.55s var(--ease-premium) var(--reveal-delay, 0ms);
+    }
+    @media (max-width: 680px) { .f-desc { padding-left: 0; } }
+
+    /* ===== Micro-interactions ===== */
+    /* 1 Arrow relay */
+    .btn .relay { position: relative; display: block; width: 18px; height: 18px; overflow: hidden; flex: none; }
+    .btn-sm .relay { width: 15px; height: 15px; }
+    .btn .relay svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.5s var(--ease-premium), opacity 0.3s var(--ease-premium); }
+    .relay .a2 { transform: translateY(-120%); }
+    .relay .chk { opacity: 0; transform: scale(0.4); }
+    @media (hover: hover) {
+      .btn:hover .relay .a1 { transform: translateY(120%); }
+      .btn:hover .relay .a2 { transform: none; }
+    }
+    .btn:focus-visible .relay .a1 { transform: translateY(120%); }
+    .btn:focus-visible .relay .a2 { transform: none; }
+
+    /* 7 To Sent */
+    .lbl-wrap { display: grid; overflow: hidden; line-height: 1.25; margin-block: -0.125em; }
+    .lbl { grid-area: 1 / 1; white-space: nowrap; transition: transform 0.5s var(--ease-premium), opacity 0.4s var(--ease-premium); }
+    .lbl-sent { transform: translateY(120%); opacity: 0; }
+    .btn.is-sent .relay .a1, .btn.is-sent .relay .a2 { transform: translateY(120%); }
+    .btn.is-sent .relay .chk { opacity: 1; transform: none; }
+    .btn.is-sent .lbl:not(.lbl-sent) { transform: translateY(-120%); opacity: 0; }
+    .btn.is-sent .lbl-sent { transform: none; opacity: 1; }
+
+    /* 2 Letter roll */
+    .roll { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25; margin-block: -0.125em; vertical-align: bottom; }
+    .roll-l { display: inline-block; position: relative; white-space: pre; transition: transform 0.5s var(--ease-premium); transition-delay: calc(var(--i, 0) * 22ms); }
+    .roll-l::after { content: attr(data-c); position: absolute; left: 0; top: 100%; }
+    @media (hover: hover) { .has-roll:hover .roll-l { transform: translateY(-100%); } }
+    .has-roll:focus-visible .roll-l { transform: translateY(-100%); }
+
+    /* 8 Selection hop */
+    .nav-links { position: relative; }
+    .site-nav a.nl { z-index: 1; }
+    .site-nav a.nl::after { display: none; }
+    .site-nav a.nl:hover { background: transparent; }
+    .nav-hop {
+      position: absolute; left: 0; top: 0; height: 100%; width: 0; opacity: 0; pointer-events: none;
+      border-radius: var(--radius-sm); background: rgba(230, 206, 179, 0.075); box-shadow: inset 0 0 0 1px rgba(230, 206, 179, 0.1);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s var(--ease-premium);
+    }
+    .nav-hop.is-instant { transition: opacity 0.2s var(--ease-premium); }
+    .nav-hop.is-on { opacity: 1; }
+
+    /* 3 Square fill */
+    .btn-ghost::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(74, 222, 128, 0.13);
+      transform: scale(0); transform-origin: 0 100%; transition: transform 0.5s var(--ease-premium);
+    }
+    @media (hover: hover) { .btn-ghost:hover::before { transform: scale(1); } }
+    .btn-ghost:focus-visible::before { transform: scale(1); }
+
+    /* 6 Brackets */
+    .f-title { position: relative; }
+    .f-title::before, .f-title::after {
+      position: absolute; top: 0; font-family: var(--font-mono); color: var(--accent-text); opacity: 0; pointer-events: none;
+      transition: opacity 0.22s var(--ease-premium), transform 0.32s var(--ease-premium);
+    }
+    .f-title::before { content: "["; left: -13px; transform: translateX(7px); }
+    .f-title::after { content: "]"; right: -13px; transform: translateX(-7px); }
+    .f-trigger:focus-visible .f-title::before, .f-trigger:focus-visible .f-title::after { opacity: 1; transform: none; }
+    @media (hover: hover) { .f-trigger:hover .f-title::before, .f-trigger:hover .f-title::after { opacity: 1; transform: none; } }
+
+    /* 9 Plus to cross */
+    .f-chevron, .faq-icon { transition: transform 0.38s var(--ease-premium), color 0.25s var(--ease-premium); }
+    .f-item.is-open .f-chevron::after { transform: translateY(-50%) rotate(90deg); opacity: 1; }
+    .f-item.is-open .f-chevron { transform: rotate(45deg); color: var(--accent-text); }
+    .faq-item.is-open .faq-icon::after { transform: translateY(-50%) rotate(90deg); opacity: 1; }
+    .faq-item.is-open .faq-icon { transform: rotate(45deg); color: var(--accent-text); }
+
+    /* 4 Tracing line */
+    .trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .trace rect { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.8s var(--ease-premium); }
+    @media (hover: hover) { .faq-item:hover .trace rect { stroke-dashoffset: 0; } }
+    .faq-item:has(:focus-visible) .trace rect { stroke-dashoffset: 0; }
+
+    /* 10 Pen underline */
+    h1 em { position: relative; display: inline-block; white-space: nowrap; }
+    .pen { position: absolute; left: -2%; bottom: -0.1em; width: 104%; height: 0.2em; overflow: visible; pointer-events: none; }
+    .pen path { fill: none; stroke: var(--accent-text); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.9s cubic-bezier(0.65, 0, 0.35, 1) 3s; }
+    body.hero-go .pen path { stroke-dashoffset: 0; }
+    @keyframes pen-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @media (hover: hover) { h1 em:hover .pen path { animation: pen-draw 0.9s var(--ease-premium); } }
+
+    /* 5 Lift and tilt */
+    @media (hover: hover) and (pointer: fine) {
+      [data-tilt] {
+        transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+        transition: transform 0.6s var(--ease-premium), box-shadow 0.4s var(--ease-premium);
+      }
+      [data-tilt].is-tilting { --lift: -6px; transition: transform 0.12s linear, box-shadow 0.4s var(--ease-premium); box-shadow: 0 28px 60px rgba(0, 0, 0, 0.5); }
+    }
+
+    /* 11 Cursor ring */
+    .cursor-ring {
+      position: fixed; inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible;
+      width: 34px; height: 34px; pointer-events: none; z-index: 200; opacity: 0; transition: opacity 0.25s var(--ease-premium);
+    }
+    .cursor-ring.is-on { opacity: 1; }
+    .cursor-ring i {
+      display: block; width: 100%; height: 100%; border-radius: 50%; border: 1.5px solid rgba(74, 222, 128, 0.75);
+      transition: transform 0.3s var(--ease-premium), background 0.3s var(--ease-premium), border-color 0.3s var(--ease-premium);
+    }
+    .cursor-ring.is-link i { transform: scale(1.55); background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.95); }
+    .cursor-ring.is-down i { transform: scale(0.7); }
+    @media not all and (hover: hover) and (pointer: fine) { .cursor-ring { display: none !important; } }
+
+    /* ===== Cinematic hero intro ===== */
+    .hero-veil-bleed { opacity: 0; transition: opacity 2s ease; }
+    body.is-ready .hero-veil-bleed { opacity: 1; }
+    #dark-veil { transform: scale(1.14); transition: transform 7s cubic-bezier(0.16, 1, 0.3, 1); }
+    body.is-ready #dark-veil { transform: none; }
+
+    .hw { display: inline-block; white-space: nowrap; }
+    .ch {
+      display: inline-block; opacity: 0; filter: blur(16px); transform: translateY(0.4em) scale(1.06);
+      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition-delay: calc(500ms + var(--i, 0) * 42ms);
+    }
+    .ch-mc {
+      filter: blur(28px); transform: translateY(0.55em) scale(1.4);
+      transition-duration: 1.6s, 2.1s, 2.3s;
+      transition-delay: calc(1500ms + var(--i, 0) * 90ms);
+    }
+    body.hero-go .ch { opacity: 1; filter: blur(0); transform: none; }
+    @keyframes mc-glow {
+      0% { text-shadow: 0 0 0 rgba(74, 222, 128, 0); }
+      35% { text-shadow: 0 0 42px rgba(74, 222, 128, 0.75), 0 0 90px rgba(74, 222, 128, 0.35); }
+      100% { text-shadow: 0 0 18px rgba(74, 222, 128, 0.18); }
+    }
+    body.hero-go h1 em { animation: mc-glow 3.2s ease-out 2.3s both; }
+    .pen { filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.55)); }
+
+    .hero-in {
+      opacity: 0; filter: blur(12px); transform: translateY(14px);
+      transition: opacity 1.1s var(--ease-premium), filter 1.2s var(--ease-premium), transform 1.2s var(--ease-premium);
+      transition-delay: var(--hd, 0ms);
+    }
+    body.hero-go .hero-in { opacity: 1; filter: none; transform: none; }
+
+    /* ===== Intro scroll lock ===== */
+    html.intro-lock, html.intro-lock body { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+
+    /* ===== Header redesign + Lenis ===== */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-stopped { overflow: hidden; }
+
+    .site-head-wrap { top: 0; padding-top: 0; margin-bottom: 0; }
+    .site-head-wrap::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+      background: rgba(21, 19, 17, 0.74); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      border-bottom: 1px solid var(--border); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease-premium);
+    }
+    .site-head-wrap.is-scrolled::before { opacity: 1; }
+    .site-head {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; height: 68px; padding: 0;
+      border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+      transition: height 0.3s var(--ease-premium);
+    }
+    .site-head:hover { border-color: transparent; }
+    .site-head-wrap.is-scrolled .site-head { height: 60px; }
+    .site-head .brand { justify-self: start; }
+    .site-nav { justify-self: center; }
+    .nav-links { margin-right: 0; }
+    .site-nav a.nl.is-active { color: var(--text-bright); }
+    .site-nav a.nl.is-active::after { display: block; transform: scaleX(1); }
+    .head-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius); color: var(--text-muted);
+      border: 1px solid transparent; transition: color 0.2s var(--ease-premium), background 0.2s var(--ease-premium), border-color 0.2s var(--ease-premium);
+    }
+    .icon-btn:hover { color: var(--text-bright); background: rgba(230, 206, 179, 0.06); border-color: var(--border); }
+    .icon-btn svg { width: 19px; height: 19px; fill: currentColor; }
+    .scroll-progress {
+      position: absolute; left: 50%; bottom: -1px; width: 100vw; height: 2px; pointer-events: none; opacity: 0;
+      transform: translateX(-50%) scaleX(var(--p, 0)); transform-origin: left center;
+      background: linear-gradient(90deg, var(--accent), var(--accent-text)); transition: opacity 0.3s var(--ease-premium);
+    }
+    .site-head-wrap.is-scrolled .scroll-progress { opacity: 1; }
+
+    .menu-btn {
+      display: none; position: relative; width: 40px; height: 40px; padding: 0; cursor: pointer; color: var(--text-bright);
+      border: 1px solid var(--border-light); border-radius: var(--radius); background: rgba(26, 23, 21, 0.55);
+    }
+    .menu-btn span { position: absolute; left: 11px; right: 11px; height: 1.5px; background: currentColor; transition: transform 0.35s var(--ease-premium), top 0.35s var(--ease-premium); }
+    .menu-btn span:first-child { top: 15px; }
+    .menu-btn span:last-child { top: 23px; }
+    .menu-open .menu-btn span:first-child { top: 19px; transform: rotate(45deg); }
+    .menu-open .menu-btn span:last-child { top: 19px; transform: rotate(-45deg); }
+
+    .mobile-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 8px); display: grid; padding: 8px 18px 18px;
+      background: rgba(26, 23, 21, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-light); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: opacity 0.3s var(--ease-premium), transform 0.35s var(--ease-premium), visibility 0s linear 0.35s;
+    }
+    .menu-open .mobile-menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .mobile-menu a:not(.btn) { font-family: var(--font-display); font-size: 18px; color: var(--text-main); text-decoration: none; padding: 15px 4px; border-bottom: 1px solid var(--border); }
+    .mobile-menu .btn { justify-content: center; margin-top: 16px; }
+    @media (min-width: 681px) { .mobile-menu { display: none; } }
+    @media (max-width: 680px) {
+      .site-head-wrap { padding-top: 0; }
+      .site-head { grid-template-columns: 1fr auto; height: 60px; padding: 0; gap: 12px; }
+      .site-nav, .icon-btn { display: none; }
+      .menu-btn { display: block; }
+    }
+
+    /* ===== Download card: product shot bleeding off the card edge ===== */
+    .final-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; gap: 32px clamp(24px, 4vw, 56px); --pad: clamp(32px, 4.5vw, 52px); padding-right: 0; padding-bottom: 0; }
+    .final-main { display: grid; gap: 28px; align-content: center; align-self: center; padding-right: var(--pad); padding-bottom: var(--pad); }
+    .final-shot {
+      position: relative; align-self: end; margin: 0; overflow: hidden; background: var(--bg-app);
+      border: 1px solid var(--border-light); border-right: 0; border-bottom: 0; border-radius: var(--radius-lg) 0 0 0;
+      box-shadow: -18px -10px 60px rgba(0, 0, 0, 0.45); transition: transform 0.6s var(--ease-premium);
+    }
+    .final-shot::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; pointer-events: none; background: linear-gradient(to top, var(--bg-panel), transparent); }
+    .final-shot-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+    .final-shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(230, 206, 179, 0.18); }
+    .final-shot-bar span { margin-left: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .final-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; }
+    @media (hover: hover) { .final-box:hover .final-shot { transform: translate(-6px, -6px); } }
+    .final-box.no-shot { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad); padding-bottom: var(--pad); }
+    .final-box.no-shot .final-main { padding: 0; }
+    .final-box.no-shot .final-shot { display: none; }
+    @media (max-width: 900px) {
+      .final-main { padding-bottom: 0; }
+      .final-shot { margin: 4px 0 0 calc(var(--pad) * -1); border-left: 0; border-radius: 0; }
     }
   </style>
 </head>
@@ -1335,27 +1585,41 @@
 
 <div class="wrap live-shell">
 
-  <div class="site-head-wrap">
+  <div class="site-head-wrap" id="site-head-wrap">
     <header class="site-head">
       <a class="brand" href="#top" aria-label="BingoLauncher home">
         <span class="brand-mark" aria-hidden="true">
-          <img src="./icon.png" alt="">
+          <img src="./icon.png" alt="" onerror="this.style.display='none'">
         </span>
         BingoLauncher
       </a>
       <nav class="site-nav" aria-label="Main">
         <div class="nav-links">
+          <span class="nav-hop" aria-hidden="true"></span>
           <a class="nl" href="#features">Features</a>
           <a class="nl" href="#faq">FAQ</a>
-          <a class="nl" href="https://github.com/Siamislam0098/" target="_blank" rel="noopener">GitHub</a>
+          <a class="nl" href="https://github.com/Siamislam0098/BingoLauncher/releases" target="_blank" rel="noopener">Releases</a>
         </div>
-        <span class="nav-divider" aria-hidden="true"></span>
+      </nav>
+      <div class="head-actions">
+        <a class="icon-btn" href="https://github.com/Siamislam0098/BingoLauncher" target="_blank" rel="noopener" aria-label="BingoLauncher on GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
         <a class="btn btn-primary btn-sm" href="#download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+          <span class="relay" aria-hidden="true"><svg class="a1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg><svg class="a2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg></span>
           Download
         </a>
-      </nav>
+        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu"><span></span><span></span></button>
+      </div>
     </header>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="mobile-menu" id="mobile-menu" inert>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/Siamislam0098/BingoLauncher/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/Siamislam0098/BingoLauncher" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary" href="#download">Download</a>
+    </div>
   </div>
 
   <main id="top">
@@ -1365,16 +1629,16 @@
       </div>
 
       <section class="hero">
-        <h1 data-reveal="scale" style="--reveal-delay: 40ms;">Less setup.<br>More <em>Minecraft</em></h1>
-        <p class="lead" data-reveal style="--reveal-delay: 120ms;">A simple Minecraft launcher for Windows. Instances, modpacks, mods and friends in one place.</p>
-        <div class="cta" data-reveal style="--reveal-delay: 190ms;">
-          <a class="btn btn-primary" href="https://github.com/Siamislam0098/BingoLauncher/releases/download/0.1.4/BingoLauncher_0.1.4_x64-setup.exe" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-            Download for Windows
+        <h1 aria-label="Less setup. More Minecraft">Less setup.<br>More <em>Minecraft<svg class="pen" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 30 3, 55 12, 85 7 S 140 3, 168 8 S 190 10, 197 6"/></svg></em></h1>
+        <p class="lead hero-in" style="--hd: 3100ms;">A simple Minecraft launcher for Windows. Instances, modpacks, mods and friends in one place.</p>
+        <div class="cta hero-in" style="--hd: 3400ms;">
+          <a class="btn btn-primary" href="https://github.com/Siamislam0098/BingoLauncher/releases/download/0.1.4/BingoLauncher_0.1.4_x64-setup.exe" rel="noopener" data-sent>
+            <span class="relay" aria-hidden="true"><svg class="a1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg><svg class="a2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <span class="lbl-wrap"><span class="lbl">Download for Windows</span><span class="lbl lbl-sent" aria-hidden="true">Download started</span></span>
           </a>
           <a class="btn btn-ghost" href="#features">See features</a>
         </div>
-        <p class="meta" data-reveal style="--reveal-delay: 250ms;">Currently available for Windows 10</p>
+        <p class="meta hero-in" style="--hd: 3700ms;">Windows 10 or later</p>
       </section>
     </div>
 
@@ -1502,7 +1766,7 @@
 
         <!-- Desktop 4:3 gallery stage + generated thumbnail strip -->
         <div class="feature-stage-wrap" id="feature-stage-wrap">
-          <div class="feature-stage" id="feature-stage">
+          <div class="feature-stage" id="feature-stage" data-tilt>
             <img id="feature-stage-img" class="feature-stage-img" alt="">
             <button class="stage-nav-btn prev" type="button" id="stage-prev" aria-label="Previous image" hidden>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3.5-4.5 4.5 4.5 4.5"/></svg>
@@ -1512,12 +1776,12 @@
             </button>
             <span class="stage-counter" id="stage-counter" hidden></span>
           </div>
-          <div class="stage-thumbs" id="stage-thumbs" role="tablist" aria-label="Feature gallery thumbnails"></div>
+          <div class="stage-thumbs" id="stage-thumbs" aria-label="Feature gallery thumbnails"></div>
         </div>
       </div>
     </section>
 
-    <dialog class="image-lightbox" id="image-lightbox" aria-label="Image viewer">
+    <dialog class="image-lightbox" data-lenis-prevent id="image-lightbox" aria-label="Image viewer">
       <div class="lightbox-frame">
         <button class="lightbox-close" type="button" id="lightbox-close" aria-label="Close image viewer">×</button>
         <button class="lightbox-nav prev" type="button" id="lightbox-prev" aria-label="Previous image" hidden>‹</button>
@@ -1630,7 +1894,8 @@
     </section>
 
     <section class="final" id="download" data-reveal>
-      <div class="final-box">
+      <div class="final-box" data-tilt>
+        <div class="final-main">
         <div class="final-copy">
           <p class="eyebrow-sm">Download</p>
           <h2>Ready to play?</h2>
@@ -1638,14 +1903,20 @@
         </div>
         <div class="final-actions">
           <div class="cta">
-            <a class="btn btn-primary" href="https://github.com/Siamislam0098/BingoLauncher/releases/download/0.1.4/BingoLauncher_0.1.4_x64-setup.exe" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-              Download for Windows
-            </a>
+            <a class="btn btn-primary" href="https://github.com/Siamislam0098/BingoLauncher/releases/download/0.1.4/BingoLauncher_0.1.4_x64-setup.exe" rel="noopener" data-sent>
+              <span class="relay" aria-hidden="true"><svg class="a1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg><svg class="a2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <span class="lbl-wrap"><span class="lbl">Download for Windows</span><span class="lbl lbl-sent" aria-hidden="true">Download started</span></span>
+          </a>
             <a class="btn btn-ghost" href="https://github.com/Siamislam0098/BingoLauncher/releases" target="_blank" rel="noopener">All releases</a>
           </div>
-          <p class="final-note">Available for Windows 10</p>
+          <p class="final-note">Windows 10 or later</p>
         </div>
+        </div>
+        <figure class="final-shot">
+          <div class="final-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>BingoLauncher</span></div>
+          <img src="instances.png" alt="BingoLauncher instances screen" loading="lazy" decoding="async"
+               onerror="this.closest('.final-box').classList.add('no-shot')">
+        </figure>
       </div>
     </section>
   </main>
@@ -1659,6 +1930,10 @@
   </footer>
 </div>
 
+<div class="cursor-ring" id="cursor-ring" popover="manual" aria-hidden="true"><i></i></div>
+<div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
 <script>
   // Smooth skeleton-to-content transition after fonts & initial paint settle
   (function initSkeletonTransition() {
@@ -1670,6 +1945,10 @@
       revealed = true;
       requestAnimationFrame(function () {
         document.body.classList.add('is-ready');
+        var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(function () { document.body.classList.add('hero-go'); }, calm ? 0 : 900);
+        // intro ends ~4.9s after hero-go (underline is the last thing to finish)
+        setTimeout(function () { if (window.bingoIntroUnlock) window.bingoIntroUnlock(); }, calm ? 0 : 900 + 4900);
         if (overlay) {
           setTimeout(function () {
             if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -1795,7 +2074,7 @@
             var button = document.createElement('button');
             button.type = 'button';
             button.className = 'thumb-btn';
-            button.setAttribute('aria-selected', idx === safeIdx ? 'true' : 'false');
+            button.setAttribute('aria-pressed', idx === safeIdx ? 'true' : 'false');
             button.setAttribute('aria-label', title + ' image ' + (idx + 1));
             var img = document.createElement('img');
             img.src = src;
@@ -1813,7 +2092,7 @@
       }
       var mobileThumbs = [].slice.call(item.querySelectorAll('.f-mobile-thumbs .thumb-btn'));
       mobileThumbs.forEach(function (btn, idx) {
-        btn.setAttribute('aria-selected', idx === safeIdx ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', idx === safeIdx ? 'true' : 'false');
       });
     }
 
@@ -1864,8 +2143,7 @@
             var tBtn = document.createElement('button');
             tBtn.type = 'button';
             tBtn.className = 'thumb-btn';
-            tBtn.setAttribute('role', 'tab');
-            tBtn.setAttribute('aria-selected', idx === activeImgIndex ? 'true' : 'false');
+            tBtn.setAttribute('aria-pressed', idx === activeImgIndex ? 'true' : 'false');
             tBtn.setAttribute('aria-label', title + ' image ' + (idx + 1));
 
             var tImg = document.createElement('img');
@@ -1886,6 +2164,14 @@
 
     function setActiveFeature(targetItem, animate) {
       if (!targetItem) return;
+      if (animate && targetItem.classList.contains('is-open')) {
+        // Collapse. The stage keeps showing the last image, so it never goes empty.
+        targetItem.classList.remove('is-open');
+        var openBtn = targetItem.querySelector('.f-trigger');
+        if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      var sameItem = targetItem === activeItem;
       activeItem = targetItem;
       activeImages = parseImages(targetItem);
 
@@ -1898,7 +2184,7 @@
         }
       });
 
-      renderDesktopStage(0, !!animate);
+      if (!sameItem || !animate) renderDesktopStage(0, !!animate);
     }
 
     items.forEach(function (item) {
@@ -1908,16 +2194,6 @@
           setActiveFeature(item, true);
         });
       }
-
-      var mobileThumbs = [].slice.call(item.querySelectorAll('.f-mobile-thumbs .thumb-btn'));
-      mobileThumbs.forEach(function (mBtn, idx) {
-        mBtn.addEventListener('click', function () {
-          activeItem = item;
-          activeImages = parseImages(item);
-          renderDesktopStage(idx, false);
-          syncMobileItemGallery(item, idx);
-        });
-      });
 
       var mobileImage = item.querySelector('.f-mobile-main img');
       if (mobileImage) {
@@ -1943,7 +2219,10 @@
       var multiple = activeImages.length > 1;
       lightboxPrev.hidden = !multiple;
       lightboxNext.hidden = !multiple;
-      if (typeof lightbox.showModal === 'function') lightbox.showModal();
+      if (!lightbox.open && typeof lightbox.showModal === 'function') {
+        lightbox.showModal();
+        if (window.bingoRingPromote) window.bingoRingPromote();
+      }
     }
 
     function stepLightbox(direction) {
@@ -2203,7 +2482,7 @@
       }
     }`;
 
-    const INTRO_SECONDS = 1.6;
+    const INTRO_SECONDS = 2.4;
     const MAX_FIELD_PIXELS = 900000;
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -2285,12 +2564,16 @@
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const texture = gl.createTexture();
+    let texture = gl.createTexture();
     const framebuffer = gl.createFramebuffer();
     const target = { width: 0, height: 0 };
 
     const sizeTarget = (width, height) => {
       if (target.width === width && target.height === height) return;
+      if (target.width) {
+        gl.deleteTexture(texture);
+        texture = gl.createTexture();
+      }
       target.width = width;
       target.height = height;
       gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -2408,7 +2691,7 @@
       const moving = !reduce;
       if (moving) state.clock += dt * settings.speed;
       if (!settings.intro || reduce) state.intro = 1;
-      else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
+      else if (state.intro < 1 && document.body.classList.contains('is-ready')) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
 
       const engaged = settings.mouseInteraction && pointer.inside && !reduce;
       if (engaged && state.touch < 0.01) {
@@ -2503,6 +2786,291 @@
     }
 
     resize();
+  })();
+
+  // While locked: undo scrolling caused by Tab focus or programmatic jumps, and ignore in-page link clicks
+  (function introLockGuards() {
+    var root = document.documentElement;
+    window.addEventListener('scroll', function () {
+      if (root.classList.contains('intro-lock') && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    }, { passive: true });
+    document.addEventListener('click', function (e) {
+      if (!root.classList.contains('intro-lock') || !e.target.closest) return;
+      if (e.target.closest('a[href^="#"]')) e.preventDefault();
+    }, true);
+  })();
+
+  // Lenis smooth scrolling (skipped for reduced motion or if the CDN fails; native scrolling stays)
+  (function initLenis() {
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof Lenis === 'undefined' || calm) return;
+    var lenis = new Lenis({ duration: 1.2 });
+    window.bingoLenis = lenis;
+    if (document.documentElement.classList.contains('intro-lock')) lenis.stop();
+    var baseUnlock = window.bingoIntroUnlock;
+    window.bingoIntroUnlock = function () { if (baseUnlock) baseUnlock(); lenis.start(); };
+    var loop = function (t) { lenis.raf(t); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  })();
+
+  // Header: scrolled state, progress bar, active section, mobile menu, in-page links
+  (function initHeader() {
+    var root = document.documentElement;
+    var wrap = document.getElementById('site-head-wrap');
+    var bar = document.getElementById('scroll-progress');
+    var menuBtn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    var links = [].slice.call(document.querySelectorAll('.site-nav a.nl[href^="#"]'));
+    var ticking = false;
+    if (!wrap) return;
+
+    function update() {
+      ticking = false;
+      var y = window.scrollY || 0;
+      var max = Math.max(1, root.scrollHeight - window.innerHeight);
+      wrap.classList.toggle('is-scrolled', y > 12);
+      if (bar) bar.style.setProperty('--p', Math.min(1, y / max).toFixed(4));
+      if (y < 200) links.forEach(function (l) { l.classList.remove('is-active'); });
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    function setMenu(open) {
+      if (!menu || !menuBtn) return;
+      wrap.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) menu.removeAttribute('inert'); else menu.setAttribute('inert', '');
+    }
+    if (menuBtn) menuBtn.addEventListener('click', function () { setMenu(!wrap.classList.contains('menu-open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 680) setMenu(false); });
+    document.addEventListener('click', function (e) {
+      if (wrap.classList.contains('menu-open') && e.target.closest && !e.target.closest('#site-head-wrap')) setMenu(false);
+    });
+
+    if ('IntersectionObserver' in window) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting || (window.scrollY || 0) < 200) return;
+          links.forEach(function (l) { l.classList.toggle('is-active', l.getAttribute('href') === '#' + en.target.id); });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ['features', 'faq', 'download'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
+    }
+
+    // In-page links: Lenis glides to the section, with an offset for the sticky header
+    document.addEventListener('click', function (e) {
+      if (root.classList.contains('intro-lock') || !e.target.closest) return;
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var id = a.getAttribute('href');
+      var target = null;
+      if (id !== '#top') {
+        try { target = document.querySelector(id); } catch (err) { return; }
+        if (!target) return;
+      }
+      e.preventDefault();
+      setMenu(false);
+      if (window.bingoLenis) {
+        window.bingoLenis.scrollTo(target || 0, { offset: -72, duration: 1.4 });
+      } else {
+        window.scrollTo({ top: target ? target.getBoundingClientRect().top + window.scrollY - 72 : 0, behavior: 'smooth' });
+      }
+      try { history.pushState(null, '', id); } catch (err) {}
+    });
+  })();
+
+  // Cinematic hero: split headline into letters (Minecraft gets its own slower timing)
+  (function splitHero() {
+    var h1 = document.querySelector('.hero h1');
+    if (!h1) return;
+    var idx = 0, mc = 0;
+    function chars(text, cls) {
+      var frag = document.createDocumentFragment();
+      text.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+        var w = document.createElement('span');
+        w.className = 'hw';
+        w.setAttribute('aria-hidden', 'true');
+        Array.from(part).forEach(function (c) {
+          var s = document.createElement('span');
+          s.className = 'ch' + (cls ? ' ' + cls : '');
+          s.textContent = c;
+          s.style.setProperty('--i', cls ? mc++ : idx++);
+          w.appendChild(s);
+        });
+        frag.appendChild(w);
+      });
+      return frag;
+    }
+    function walk(node, cls) {
+      Array.from(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          if (n.nodeValue.trim()) n.parentNode.replaceChild(chars(n.nodeValue, cls), n);
+        } else if (n.nodeType === 1 && n.tagName.toLowerCase() !== 'svg' && n.tagName !== 'BR') {
+          walk(n, n.tagName === 'EM' ? 'ch-mc' : cls);
+        }
+      });
+    }
+    walk(h1, '');
+  })();
+
+  // Micro-interactions
+  (function initMicro() {
+    var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Preload gallery images so switching features never flashes blank
+    window.addEventListener('load', function () {
+      Object.keys(FEATURE_GALLERY_IMAGES).forEach(function (k) {
+        FEATURE_GALLERY_IMAGES[k].forEach(function (src) { if (src) { new Image().src = src; } });
+      });
+    });
+
+    // 2 Letter roll
+    function splitRoll(el) {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) { if (n.nodeValue.trim()) nodes.push(n); }
+      if (!nodes.length) return;
+      el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+      var i = 0;
+      nodes.forEach(function (node) {
+        var wrap = document.createElement('span');
+        wrap.className = 'roll';
+        wrap.setAttribute('aria-hidden', 'true');
+        Array.from(node.nodeValue.replace(/\s+/g, ' ').trim()).forEach(function (ch) {
+          var c = ch === ' ' ? '\u00a0' : ch;
+          var l = document.createElement('span');
+          l.className = 'roll-l';
+          l.textContent = c;
+          l.setAttribute('data-c', c);
+          l.style.setProperty('--i', i++);
+          wrap.appendChild(l);
+        });
+        node.parentNode.replaceChild(wrap, node);
+      });
+      el.classList.add('has-roll');
+    }
+    if (!reduce) document.querySelectorAll('.nl, .btn-ghost, .btn-sm').forEach(splitRoll);
+
+    // 8 Selection hop
+    var navLinks = document.querySelector('.nav-links');
+    var hop = navLinks && navLinks.querySelector('.nav-hop');
+    if (hop && !reduce) {
+      var hopTo = function (a) {
+        var first = !hop.classList.contains('is-on');
+        if (first) hop.classList.add('is-instant');
+        hop.style.width = a.offsetWidth + 'px';
+        hop.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+        void hop.offsetWidth;
+        hop.classList.add('is-on');
+        if (first) requestAnimationFrame(function () { hop.classList.remove('is-instant'); });
+      };
+      var hopOff = function () { hop.classList.remove('is-on'); };
+      navLinks.addEventListener('pointerover', function (e) { var a = e.target.closest('a.nl'); if (a) hopTo(a); });
+      navLinks.addEventListener('focusin', function (e) { var a = e.target.closest('a.nl'); if (a) hopTo(a); });
+      navLinks.addEventListener('pointerleave', hopOff);
+      navLinks.addEventListener('focusout', hopOff);
+    }
+
+    // 7 To Sent
+    var status = document.getElementById('sr-status');
+    document.querySelectorAll('[data-sent]').forEach(function (btn) {
+      var timer;
+      btn.addEventListener('click', function () {
+        btn.classList.add('is-sent');
+        if (status) status.textContent = 'Download started';
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.classList.remove('is-sent');
+          if (status) status.textContent = '';
+        }, 2800);
+      });
+    });
+
+    // 4 Tracing line
+    var NS = 'http://www.w3.org/2000/svg';
+    document.querySelectorAll('.faq-item').forEach(function (item) {
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'trace');
+      svg.setAttribute('aria-hidden', 'true');
+      var rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('width', '100%');
+      rect.setAttribute('height', '100%');
+      rect.setAttribute('rx', '12');
+      rect.setAttribute('pathLength', '1');
+      svg.appendChild(rect);
+      item.appendChild(svg);
+    });
+
+    // 5 Lift and tilt
+    if (fine && !reduce) {
+      document.querySelectorAll('[data-tilt]').forEach(function (el) {
+        el.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          var r = el.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          el.style.setProperty('--ry', (px * 7).toFixed(2) + 'deg');
+          el.style.setProperty('--rx', (-py * 6).toFixed(2) + 'deg');
+          el.classList.add('is-tilting');
+        });
+        el.addEventListener('pointerleave', function () {
+          el.classList.remove('is-tilting');
+          el.style.removeProperty('--rx');
+          el.style.removeProperty('--ry');
+        });
+      });
+    }
+
+    // 11 Cursor ring (lives in the top layer so it also shows above the image viewer)
+    var ring = document.getElementById('cursor-ring');
+    if (ring && !fine) {
+      ring.remove();
+    } else if (ring) {
+      var HALF = 17, tx = 0, ty = 0, x = 0, y = 0, raf = 0, seen = false;
+      var INTERACTIVE = 'a, button, [role="button"], summary, input, select, textarea, label';
+      var promote = function () {
+        try {
+          if (typeof ring.showPopover === 'function') {
+            if (ring.matches(':popover-open')) ring.hidePopover();
+            ring.showPopover();
+          } else {
+            ring.removeAttribute('popover');
+          }
+        } catch (err) {
+          ring.removeAttribute('popover');
+        }
+      };
+      window.bingoRingPromote = promote;
+      promote();
+      var tick = function () {
+        raf = 0;
+        var k = reduce ? 1 : 0.22;
+        x += (tx - x) * k;
+        y += (ty - y) * k;
+        ring.style.transform = 'translate3d(' + (x - HALF).toFixed(1) + 'px,' + (y - HALF).toFixed(1) + 'px,0)';
+        if (Math.abs(tx - x) + Math.abs(ty - y) > 0.1) raf = requestAnimationFrame(tick);
+      };
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        tx = e.clientX; ty = e.clientY;
+        if (!seen) { seen = true; x = tx; y = ty; }
+        ring.classList.add('is-on');
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, { passive: true });
+      document.addEventListener('pointerover', function (e) {
+        if (e.pointerType !== 'mouse' || !e.target.closest) return;
+        ring.classList.toggle('is-link', !!e.target.closest(INTERACTIVE));
+      });
+      document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') ring.classList.add('is-down'); });
+      document.addEventListener('pointerup', function () { ring.classList.remove('is-down'); });
+      window.addEventListener('blur', function () { ring.classList.remove('is-down'); });
+      document.documentElement.addEventListener('mouseleave', function () { ring.classList.remove('is-on'); });
+    }
   })();
 </script>
 
